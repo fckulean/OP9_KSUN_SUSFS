@@ -213,6 +213,11 @@ jobs:
           echo "CONFIG_TMPFS_XATTR=y" >> ./arch/arm64/configs/gki_defconfig
           echo "CONFIG_TMPFS_POSIX_ACL=y" >> ./arch/arm64/configs/gki_defconfig
 
+          # Disable Pointer Authentication for iDroid / OneiOS
+          echo "CONFIG_ARM64_PTR_AUTH=n" >> ./arch/arm64/configs/gki_defconfig
+          echo "CONFIG_ARM64_PTR_AUTH_KERNEL=n" >> ./arch/arm64/configs/gki_defconfig
+          
+
       - name: Run sed and perl Commands
         run: |
           echo "Changing to configuration directory: $CONFIG..."
@@ -319,21 +324,6 @@ jobs:
           # cp out/msm-5.4-lahaina-qgki/dist/dtbo.img AnyKernel3/
           cd AnyKernel3/ && zip -r9 OP9P-$(/bin/date -u '+%d%m%Y%I%M')-clang.zip * -x .git README.md ./*/placeholder
           cd ../
-
-      - name: Archive Kernel Source
-        if: always()
-        run: |
-          cd "$CONFIG"
-          tar -czf kernel-source.tar.gz --exclude='.git' --exclude='out' --warning=no-file-changed ./kernel ./vendor
-          ls -la
-
-      - name: Upload Kernel Source Archive
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kernel-source-archive
-          path: ${{ env.CONFIG }}/kernel-source.tar.gz
-          retention-days: 7
 
       - uses: actions/upload-artifact@main
         with:
