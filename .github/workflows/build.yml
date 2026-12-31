@@ -238,8 +238,8 @@ jobs:
           # Run perl command to modify UTS_VERSION
           perl -pi -e 's{UTS_VERSION="\$\(echo \$UTS_VERSION \$CONFIG_FLAGS \$TIMESTAMP \| cut -b -\$UTS_LEN\)"}{UTS_VERSION="#1 SMP PREEMPT Thu Mar 05 04:20:00 UTC 2025"}' ./scripts/mkcompile_h
           
-          # Fix missing linux/random.h in hybridswap when PTR_AUTH is disabled
-          sed -i '1i #include <linux/random.h>' ./drivers/block/zram/hybridswap/hybridswap.c
+          # Include linux/random.h after pr_fmt definition in hybridswap.c
+          sed -i '0,/^#include/s//#include <linux\/random.h>\n&/' ./drivers/block/zram/hybridswap/hybridswap.c
           
       - name: GCC Build
         run: |
